@@ -1,8 +1,9 @@
 # Render Blueprint: a personal deployment of Zoop, separate from the Railway
 # production plan in #19. Create it with New → Blueprint in the Render dashboard.
 #
-# Migrations are not applied here (see CLAUDE.md): run each file in
-# internal/db/migrations/ by hand with psql against the database's External URL.
+# The database is on Neon, not Render: paste Neon's direct (non-pooler) connection
+# string as DATABASE_URL. Migrations are not applied here (see CLAUDE.md): run each
+# file in internal/db/migrations/ by hand with psql against that same string.
 
 services:
   - type: web
@@ -16,10 +17,9 @@ services:
     # Deploy a push to main only after its GitHub checks (CI) pass.
     autoDeployTrigger: checksPass
     envVars:
+      # Neon's direct connection string, postgresql://...neon.tech/zoop?sslmode=require. Asked for on creation.
       - key: DATABASE_URL
-        fromDatabase:
-          name: zoop-db
-          property: connectionString
+        sync: false
       # Render's proxy appends one hop to X-Forwarded-For.
       - key: TRUSTED_PROXIES
         value: "1"
@@ -27,10 +27,3 @@ services:
       - key: APP_URL
         sync: false
 
-databases:
-  - name: zoop-db
-    databaseName: zoop
-    region: singapore
-    postgresMajorVersion: "18"
-    # Free expires 30 days after creation. Change to basic-256mb to keep the data.
-    plan: free
