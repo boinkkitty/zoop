@@ -26,4 +26,3 @@ services:
       # https://<service>.onrender.com, which emailed links point at. Asked for on creation.
       - key: APP_URL
         sync: false
-
